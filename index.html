@@ -1,0 +1,362 @@
+```html
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ULTIMATE TEACHER ASSESSMENT - Smart Digital Student Assessment System</title>
+    <!-- Font Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- SheetJS (Excel Import/Export) -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: 'var(--color-navy)',
+                        royal: 'var(--color-royal)',
+                        electric: 'var(--color-electric)',
+                        amberBold: 'var(--color-accent)',
+                        emeraldBold: 'var(--color-success)',
+                        charcoal: '#202938',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* CSS Variables for Dynamic Bold Themes (No pastel/pucat colors) */
+        :root, [data-theme="navy-royal"] {
+            --color-navy: #101C3A;
+            --color-royal: #155EEF;
+            --color-electric: #2878FF;
+            --color-accent: #FF8A00;
+            --color-success: #00A878;
+            --color-bg: #F1F5F9;
+        }
+        [data-theme="emerald-slate"] {
+            --color-navy: #0B2520;
+            --color-royal: #008762;
+            --color-electric: #00A878;
+            --color-accent: #FF8A00;
+            --color-success: #155EEF;
+            --color-bg: #F1F5F9;
+        }
+        [data-theme="crimson-charcoal"] {
+            --color-navy: #1A1625;
+            --color-royal: #C81E1E;
+            --color-electric: #E02424;
+            --color-accent: #FF8A00;
+            --color-success: #00A878;
+            --color-bg: #F1F5F9;
+        }
+        [data-theme="indigo-electric"] {
+            --color-navy: #17123B;
+            --color-royal: #4F46E5;
+            --color-electric: #6366F1;
+            --color-accent: #FF8A00;
+            --color-success: #00A878;
+            --color-bg: #F1F5F9;
+        }
+        [data-theme="charcoal-amber"] {
+            --color-navy: #202938;
+            --color-royal: #D97706;
+            --color-electric: #F59E0B;
+            --color-accent: #155EEF;
+            --color-success: #00A878;
+            --color-bg: #F1F5F9;
+        }
+
+        body {
+            background-color: var(--color-bg);
+            color: #202938;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #E2E8F0; }
+        ::-webkit-scrollbar-thumb { background: var(--color-navy); border-radius: 4px; }
+
+        /* Smooth View Transition */
+        .view-section {
+            animation: fadeIn 0.25s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Logo Container Placeholder */
+        .school-logo-placeholder {
+            border: 2px dashed rgba(255,255,255,0.45);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-size: 10px;
+            font-weight: 700;
+            line-height: 1.1;
+            padding: 4px;
+            cursor: pointer;
+        }
+        .school-logo-placeholder-light {
+            border: 2px dashed #155EEF;
+            color: #155EEF;
+            background: #EFF6FF;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-size: 11px;
+            font-weight: 700;
+            line-height: 1.2;
+            padding: 6px;
+        }
+
+        /* Print Styling for Official A4 Report */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 12mm 14mm 12mm 14mm;
+            }
+            body {
+                background: #FFFFFF !important;
+                color: #000000 !important;
+            }
+            .no-print, #sidebar, #top-header, #mobile-overlay, #toast-container, .modal-backdrop {
+                display: none !important;
+            }
+            #main-wrapper {
+                margin-left: 0 !important;
+                padding: 0 !important;
+                width: 100% !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+            .print-card {
+                box-shadow: none !important;
+                border: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            table {
+                border-collapse: collapse !important;
+                width: 100% !important;
+            }
+            th, td {
+                border: 1px solid #000000 !important;
+                padding: 5px 7px !important;
+                color: #000000 !important;
+            }
+            .kop-surat {
+                border-bottom: 4px double #000000 !important;
+                padding-bottom: 10px !important;
+                margin-bottom: 16px !important;
+            }
+        }
+        .print-only { display: none; }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Mobile Overlay -->
+    <div id="mobile-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black/50 z-40 hidden lg:hidden no-print"></div>
+
+    <!-- SIDEBAR -->
+    <aside id="sidebar" class="fixed top-0 left-0 z-50 h-screen w-64 bg-navy text-white flex flex-col transition-transform duration-300 -translate-x-full lg:translate-x-0 shadow-2xl no-print">
+        <!-- Brand & School Logo -->
+        <div class="p-4 border-b border-white/10 flex flex-col items-center text-center gap-2">
+            <div id="sidebar-logo-wrap" onclick="navigate('profil-sekolah')" class="w-16 h-16 rounded-xl overflow-hidden bg-white/10 flex items-center justify-center cursor-pointer transition hover:scale-105" title="Klik untuk kelola logo sekolah">
+                <!-- Populated dynamically -->
+            </div>
+            <div>
+                <h1 class="text-sm font-extrabold tracking-wide leading-tight text-white uppercase">Ultimate Teacher Assessment</h1>
+                <p id="sidebar-school-name" class="text-[11px] font-medium text-blue-200 mt-0.5 truncate max-w-[200px]">Belum Ada Nama Sekolah</p>
+            </div>
+        </div>
+
+        <!-- Navigation Menu (11 Required Items) -->
+        <nav class="flex-1 overflow-y-auto py-3 px-2.5 space-y-1 text-sm font-medium">
+            <button onclick="navigate('dashboard')" data-nav="dashboard" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition">
+                <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard
+            </button>
+            <button onclick="navigate('profil-sekolah')" data-nav="profil-sekolah" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition">
+                <i data-lucide="school" class="w-4 h-4"></i> Profil Sekolah
+            </button>
+            <button onclick="navigate('data-siswa')" data-nav="data-siswa" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition">
+                <i data-lucide="users" class="w-4 h-4"></i> Data Siswa
+            </button>
+            <button onclick="navigate('data-kelas')" data-nav="data-kelas" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition">
+                <i data-lucide="door-open" class="w-4 h-4"></i> Data Kelas
+            </button>
+            <button onclick="navigate('mata-pelajaran')" data-nav="mata-pelajaran" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition">
+                <i data-lucide="book-open" class="w-4 h-4"></i> Mata Pelajaran
+            </button>
+            <button onclick="navigate('input-penilaian')" data-nav="input-penilaian" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition">
+                <i data-lucide="edit-3" class="w-4 h-4"></i> Input Penilaian
+            </button>
+            <button onclick="navigate('rekap-nilai')" data-nav="rekap-nilai" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition">
+                <i data-lucide="table" class="w-4 h-4"></i> Rekap Nilai
+            </button>
+            <button onclick="navigate('laporan-siswa')" data-nav="laporan-siswa" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition">
+                <i data-lucide="file-text" class="w-4 h-4"></i> Laporan Siswa
+            </button>
+            <button onclick="navigate('catatan-guru')" data-nav="catatan-guru" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition">
+                <i data-lucide="message-square-plus" class="w-4 h-4"></i> Catatan Guru
+            </button>
+            <button onclick="navigate('backup-restore')" data-nav="backup-restore" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition">
+                <i data-lucide="database" class="w-4 h-4"></i> Backup & Restore
+            </button>
+            <button onclick="navigate('pengaturan')" data-nav="pengaturan" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition">
+                <i data-lucide="settings" class="w-4 h-4"></i> Pengaturan
+            </button>
+        </nav>
+
+        <!-- Sidebar Footer -->
+        <div class="p-3 border-t border-white/10 text-[11px] text-blue-200 flex items-center justify-between">
+            <span id="pwa-status">Offline Ready (IndexedDB)</span>
+            <button id="install-pwa-btn" onclick="triggerInstallPWA()" class="hidden px-2 py-1 bg-amberBold text-white font-bold rounded text-[10px]">Install</button>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT WRAPPER -->
+    <div id="main-wrapper" class="lg:ml-64 min-h-screen flex flex-col">
+        <!-- TOP HEADER -->
+        <header id="top-header" class="sticky top-0 z-30 bg-white border-b border-slate-200 px-4 lg:px-6 py-3 flex items-center justify-between shadow-sm no-print">
+            <div class="flex items-center gap-3">
+                <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-lg bg-navy text-white hover:opacity-90">
+                    <i data-lucide="menu" class="w-5 h-5"></i>
+                </button>
+                <div id="header-logo-wrap" onclick="navigate('profil-sekolah')" class="hidden sm:flex w-10 h-10 rounded-lg overflow-hidden items-center justify-center cursor-pointer border border-slate-200 bg-slate-50">
+                    <!-- Dynamic Logo -->
+                </div>
+                <div>
+                    <h2 id="page-title" class="text-base sm:text-lg font-extrabold text-charcoal leading-tight">Dashboard</h2>
+                    <p class="text-xs text-slate-500 font-medium">
+                        <span id="header-school-label">Sekolah Belum Diatur</span> • 
+                        <span id="header-teacher-label">Guru</span> • 
+                        <span id="header-semester-label" class="text-royal font-semibold">2026/2027 - Ganjil</span>
+                    </p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <div class="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emeraldBold/10 text-emeraldBold text-xs font-bold">
+                    <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Tersimpan Otomatis
+                </div>
+                <button onclick="navigate('profil-sekolah')" class="px-3 py-2 rounded-lg bg-navy text-white text-xs font-bold hover:bg-royal transition flex items-center gap-1.5">
+                    <i data-lucide="image" class="w-3.5 h-3.5"></i> <span class="hidden sm:inline">Identitas</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- VIEW CONTAINERS -->
+        <main class="flex-1 p-4 lg:p-6">
+
+            <!-- 1. DASHBOARD VIEW -->
+            <section id="view-dashboard" class="view-section space-y-5">
+                <!-- Banner Identitas -->
+                <div class="bg-navy text-white rounded-2xl p-5 shadow-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-l-8 border-amberBold">
+                    <div class="flex items-center gap-4">
+                        <div id="dash-logo-wrap" class="w-16 h-16 sm:w-20 sm:h-20 rounded-xl bg-white/10 overflow-hidden flex-shrink-0 flex items-center justify-center"></div>
+                        <div>
+                            <span class="inline-block px-2.5 py-0.5 rounded bg-amberBold text-white text-[10px] font-extrabold uppercase tracking-wider mb-1">Smart Digital Student Assessment</span>
+                            <h3 id="dash-school-name" class="text-lg sm:text-2xl font-extrabold leading-tight">Nama Sekolah Belum Diatur</h3>
+                            <p id="dash-teacher-info" class="text-xs sm:text-sm text-blue-200 mt-0.5">Guru: - | NPSN: -</p>
+                        </div>
+                    </div>
+                    <!-- Filters -->
+                    <div class="flex flex-wrap gap-2 w-full sm:w-auto">
+                        <select id="dash-filter-kelas" onchange="renderDashboard()" class="px-3 py-2 rounded-lg bg-white text-charcoal text-xs font-bold border-0 focus:ring-2 focus:ring-amberBold"></select>
+                        <select id="dash-filter-semester" onchange="renderDashboard()" class="px-3 py-2 rounded-lg bg-white text-charcoal text-xs font-bold border-0 focus:ring-2 focus:ring-amberBold">
+                            <option value="Ganjil">Semester Ganjil</option>
+                            <option value="Genap">Semester Genap</option>
+                        </select>
+                        <select id="dash-filter-tahun" onchange="renderDashboard()" class="px-3 py-2 rounded-lg bg-white text-charcoal text-xs font-bold border-0 focus:ring-2 focus:ring-amberBold">
+                            <option value="2025/2026">2025/2026</option>
+                            <option value="2026/2027">2026/2027</option>
+                            <option value="2027/2028">2027/2028</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- 6 Stat Cards (High Contrast Bold Colors) -->
+                <div class="grid grid-cols-2 lg:grid-cols-6 gap-3 sm:gap-4">
+                    <div class="bg-royal text-white rounded-xl p-4 shadow-md">
+                        <div class="flex items-center justify-between opacity-80 mb-1"><span class="text-xs font-semibold">Total Siswa</span><i data-lucide="users" class="w-4 h-4"></i></div>
+                        <div id="stat-total-siswa" class="text-2xl sm:text-3xl font-extrabold">0</div>
+                    </div>
+                    <div class="bg-navy text-white rounded-xl p-4 shadow-md">
+                        <div class="flex items-center justify-between opacity-80 mb-1"><span class="text-xs font-semibold">Total Kelas</span><i data-lucide="door-open" class="w-4 h-4"></i></div>
+                        <div id="stat-total-kelas" class="text-2xl sm:text-3xl font-extrabold">0</div>
+                    </div>
+                    <div class="bg-electric text-white rounded-xl p-4 shadow-md">
+                        <div class="flex items-center justify-between opacity-80 mb-1"><span class="text-xs font-semibold">Total Mapel</span><i data-lucide="book-open" class="w-4 h-4"></i></div>
+                        <div id="stat-total-mapel" class="text-2xl sm:text-3xl font-extrabold">0</div>
+                    </div>
+                    <div class="bg-charcoal text-white rounded-xl p-4 shadow-md">
+                        <div class="flex items-center justify-between opacity-80 mb-1"><span class="text-xs font-semibold">Rata-rata</span><i data-lucide="trending-up" class="w-4 h-4"></i></div>
+                        <div id="stat-rata-nilai" class="text-2xl sm:text-3xl font-extrabold">0.0</div>
+                    </div>
+                    <div class="bg-emeraldBold text-white rounded-xl p-4 shadow-md">
+                        <div class="flex items-center justify-between opacity-80 mb-1"><span class="text-xs font-semibold">Tuntas</span><i data-lucide="award" class="w-4 h-4"></i></div>
+                        <div id="stat-tuntas" class="text-2xl sm:text-3xl font-extrabold">0</div>
+                    </div>
+                    <div class="bg-amberBold text-white rounded-xl p-4 shadow-md">
+                        <div class="flex items-center justify-between opacity-80 mb-1"><span class="text-xs font-semibold">Belum Tuntas</span><i data-lucide="alert-circle" class="w-4 h-4"></i></div>
+                        <div id="stat-belum-tuntas" class="text-2xl sm:text-3xl font-extrabold">0</div>
+                    </div>
+                </div>
+
+                <!-- Charts -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                    <div class="lg:col-span-2 bg-white rounded-xl p-4 shadow-md border border-slate-200">
+                        <h4 class="text-sm font-extrabold text-charcoal mb-3 flex items-center gap-2">
+                            <i data-lucide="bar-chart-3" class="w-4 h-4 text-royal"></i> Grafik Perkembangan & Rata-Rata Nilai per Mata Pelajaran
+                        </h4>
+                        <div class="h-64 relative w-full">
+                            <canvas id="chart-perkembangan"></canvas>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-xl p-4 shadow-md border border-slate-200">
+                        <h4 class="text-sm font-extrabold text-charcoal mb-3 flex items-center gap-2">
+                            <i data-lucide="pie-chart" class="w-4 h-4 text-emeraldBold"></i> Ketuntasan Belajar (KKTP: <span id="dash-kktp-label">75</span>)
+                        </h4>
+                        <div class="h-64 relative w-full flex items-center justify-center">
+                            <canvas id="chart-ketuntasan"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Activity -->
+                <div class="bg-white rounded-xl p-4 shadow-md border border-slate-200">
+                    <h4 class="text-sm font-extrabold text-charcoal mb-3 flex items-center gap-2">
+                        <i data-lucide="clock" class="w-4 h-4 text-amberBold"></i> Aktivitas Input Nilai Terakhir
+                    </h4>
+                    <div id="dash-recent-activity" class="space-y-2 text-sm text-slate-600"></div>
+                </div>
+            </section>
+
+            <!-- 2. PROFIL SEKOLAH VIEW -->
+            <section id="view-profil-sekolah" class="view-section hidden space-y-5">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                    <!-- Logo Uploader Card -->
+                    <div class="bg-white rounded-xl p-5 shadow-md border border-slate-200 flex flex-col items-center">
+                        <h3 class="text-base font-extrabold text-charcoal mb-3 w-full flex items-center gap-2">
+                            <i data-lucide="image" class="w-5 h-5 text-royal
